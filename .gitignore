@@ -1,0 +1,15 @@
+# Lokale Umgebungen, Modellgewichte und Fremdcode gehören nicht ins Repo
+.venv/
+spikes/.venv*/
+spikes/models/
+spikes/vendor/
+spikes/out/
+spikes/audio/
+__pycache__/
+*.pyc
+.DS_Store
+build/
+dist/
+
+# Hörproben sind Arbeitsmaterial (39 MB); ausgeliefert werden nur die Stimmen in voices/. Erzeugbar mit tools/make_hoerproben_qwen.py.
+hoerproben/**/*.wav

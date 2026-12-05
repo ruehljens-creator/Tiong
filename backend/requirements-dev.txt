@@ -1,0 +1,4 @@
+# Nur für Entwicklung und Tests – wird nicht ausgeliefert.
+-r requirements.txt
+pytest
+httpx

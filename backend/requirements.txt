@@ -1,0 +1,9 @@
+# Laufzeit-Abhängigkeiten des Tiong-Dienstes. Nur diese gehören in die Auslieferung.
+# Stand der geprüften Versionen: tools/make_licenses.py.
+fastapi==0.165.1
+uvicorn==0.55.0
+numpy==2.4.6
+scipy==1.17.1
+onnxruntime==1.23.2
+tokenizers==0.23.3
+py-ptsl==601.1.0

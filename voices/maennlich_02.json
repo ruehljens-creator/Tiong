@@ -1,0 +1,6 @@
+{
+ "name": "Männlich 2",
+ "gender": "m",
+ "description": "Synthetische Stimme, erzeugt aus einer Textbeschreibung. Keine Aufnahme eines bestimmten Menschen.",
+ "origin": "Erzeugt mit Qwen3-TTS-12Hz-1.7B-VoiceDesign (Alibaba, Apache 2.0) aus einer Textbeschreibung (tools/make_hoerproben_qwen.py, Vorlage mann_jung_1); aufbereitet mit tools/make_voices.py (Länge, Lautheit)."
+}

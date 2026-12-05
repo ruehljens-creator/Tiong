@@ -1,0 +1,32 @@
+; Netzsperre von Tiong – ein Profil für Dienst und App (die App legt eine Kopie in ihr Bündel).
+; Aufruf: sandbox-exec -D HOME=<Benutzerordner> -D API_PORT=<Port der lokalen API> -f loopback.sb <Programm>
+;
+; Erlaubt ist nur TCP über IPv4 zum eigenen Rechner, und nur zu zwei Ports: der lokalen API und Pro Tools (PTSL).
+; IPv6 und UDP sind ganz gesperrt. Damit ist auch die Lücke zu, dass „localhost“ in diesen Regeln die Adresse
+; fe80::1 auf jeder Netzwerkschnittstelle einschließt (dort antwortet meist der Router). Unix-Sockets sind gesperrt,
+; damit keine Namensauflösung möglich ist.
+(version 1)
+(allow default)
+(deny network*)
+(allow network-outbound (remote tcp4 (string-append "localhost:" (param "API_PORT"))))
+(allow network-outbound (remote tcp4 "localhost:31416"))
+; Lauschen nur auf dem Port der lokalen API. „localhost“ meint in diesen Regeln jede eigene Adresse des Rechners,
+; auch die im Studionetz; mit „*“ als Port ließe sich dort ein beliebiger Port öffnen.
+(allow network-inbound (local tcp4 (string-append "localhost:" (param "API_PORT"))))
+(allow network-bind (local tcp4 (string-append "localhost:" (param "API_PORT"))))
+
+; Kein Programm über LaunchServices starten (open, URLs im Browser öffnen): Es liefe außerhalb dieser Sperre.
+(deny lsopen)
+
+; Systemdienste, die im Auftrag eines Prozesses Daten übertragen oder teilen.
+(deny mach-lookup
+  (global-name "com.apple.nsurlsessiond") (global-name "com.apple.nsurlstoraged")
+  (global-name "com.apple.cloudd") (global-name "com.apple.bird") (global-name "com.apple.sharingd"))
+
+; Nicht schreiben, wo ein Abgleichdienst es in die Cloud trägt oder wo es später ohne Sperre ausgeführt würde.
+; Eine Sperrliste, kein Beweis der Vollständigkeit.
+(define (home-regex r) (regex (string-append "^" (regex-quote (param "HOME")) r)))
+(deny file-write*
+  (home-regex "/Library/(Mobile Documents|CloudStorage|LaunchAgents)(/|$)")
+  (home-regex "/(Dropbox|OneDrive|Google ?Drive|Nextcloud|ownCloud|Box|pCloud|MEGA|Sync)[^/]*(/|$)")
+  (home-regex "/\\.(zshrc|zshenv|zprofile|zlogin|bash_profile|bashrc|profile)$"))

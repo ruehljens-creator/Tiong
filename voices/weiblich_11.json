@@ -1,0 +1,6 @@
+{
+ "name": "Weiblich 11",
+ "gender": "w",
+ "description": "Synthetische Stimme, erzeugt aus einer Textbeschreibung. Keine Aufnahme eines bestimmten Menschen.",
+ "origin": "Erzeugt mit Qwen3-TTS-12Hz-1.7B-VoiceDesign (Alibaba, Apache 2.0) aus einer Textbeschreibung (tools/make_hoerproben_qwen.py, Vorlage frau_jung_4); aufbereitet mit tools/make_voices.py (Länge, Lautheit)."
+}

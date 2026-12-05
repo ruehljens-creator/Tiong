@@ -1,0 +1,21 @@
+Tiong – lokale O-Ton-Verfremdung für Pro Tools
+================================================
+
+Installieren
+1. Ziehe „Tiong“ auf „Programme“.
+2. Öffne Tiong beim ersten Mal mit gedrückter ctrl-Taste: Klick auf Tiong im Ordner Programme › „Öffnen“ › „Öffnen“.
+   Tiong ist noch nicht von Apple beglaubigt (Testfassung). Erscheint nur „Tiong kann nicht geöffnet werden“:
+   Systemeinstellungen › Datenschutz & Sicherheit › unten „Dennoch öffnen“.
+3. Pro Tools 2026.4 oder neuer muss laufen, mit geöffneter Session.
+
+Wichtig
+- Tiong arbeitet vollständig auf diesem Rechner. Es baut keine Verbindung ins Netz auf; das erzwingt eine Sperre des Systems.
+- Alles, was Tiong braucht, steckt in der App (rund 3 GB). Es wird nichts nachgeladen. Die Installation geht auch ohne Internet.
+- Das Handbuch steht in Tiong unter Hilfe › „Tiong-Handbuch“.
+- Dies ist eine Testfassung für den internen Gebrauch. Vor einer Weitergabe außerhalb müssen Lizenzen und Stimmen
+  vom der Rechtsabteilung freigegeben sein (siehe Lizenzen in der App).
+
+Entfernen
+- Tiong aus „Programme“ in den Papierkorb legen.
+- Einstellungen und Protokolle liegen unter ~/Library/Application Support/Tiong, ~/Library/Caches/Tiong und
+  ~/Library/Logs/Tiong; diese Ordner kannst du ebenfalls löschen.
