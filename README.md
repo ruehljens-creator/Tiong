@@ -34,7 +34,10 @@ auf dem eigenen Rechner (Loopback) zulässt. Ein automatischer Test prüft das.
 
 ## Installieren
 
-Fertige DMGs (je rund 2,8 GB, alles enthalten, offline installierbar) gibt es getrennt für Intel und Apple Silicon.
+Fertige DMGs (je rund 3 GB, alles enthalten, offline installierbar) gibt es unter
+[Releases](../../releases) getrennt für Intel und Apple Silicon. Weil GitHub Dateien nur bis 2 GB annimmt, besteht jede
+Fassung aus zwei Teilen: `Tiong-…-<intel|apple-silicon>.dmg` und `….002.dmgpart`. Lade beide in denselben Ordner und öffne
+die `.dmg`-Datei; macOS setzt die Teile selbst zusammen. Prüfsummen stehen in der `.sha256`-Datei daneben.
 Selbst bauen: `tools/make_dmg.sh` auf einem Mac der jeweiligen Architektur (siehe Kopf des Skripts). Bedienung, Grenzen
 des Quellenschutzes und Fehlerbehebung stehen im Handbuch: [`backend/tiong/docs/handbuch.md`](backend/tiong/docs/handbuch.md).
 

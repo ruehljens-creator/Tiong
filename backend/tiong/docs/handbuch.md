@@ -19,8 +19,10 @@ Tiong verändert nie den O-Ton selbst. Das Original bleibt in deiner Session, un
 
 Es gibt zwei Fassungen: `Tiong-…-intel.dmg` für Macs mit Intel-Prozessor und `Tiong-…-apple-silicon.dmg` für Macs mit M1 und neuer. Welchen Prozessor dein Mac hat, steht unter Apple-Menü › „Über diesen Mac“.
 
+Besteht dein Download aus zwei Dateien (`….dmg` und `….002.dmgpart`), lege beide in denselben Ordner; macOS setzt sie beim Öffnen der `.dmg`-Datei selbst zusammen.
+
 1. Öffne das DMG und ziehe „Tiong“ auf „Programme“.
-2. Öffne Tiong beim ersten Mal mit gedrückter ctrl-Taste: Klick auf Tiong › „Öffnen“ › „Öffnen“. Die Testfassung ist noch nicht von Apple beglaubigt. Erscheint nur „Tiong kann nicht geöffnet werden“, wähle Systemeinstellungen › Datenschutz & Sicherheit › „Dennoch öffnen“.
+2. Öffne Tiong beim ersten Mal mit gedrückter ctrl-Taste: Klick auf Tiong › „Öffnen“ › „Öffnen“. Tiong ist noch nicht von Apple beglaubigt. Erscheint nur „Tiong kann nicht geöffnet werden“, wähle Systemeinstellungen › Datenschutz & Sicherheit › „Dennoch öffnen“.
 3. Alles, was Tiong braucht, steckt in der App (rund 3 GB). Die Installation geht ohne Internet, und Tiong lädt nie etwas nach.
 
 Zum Entfernen legst du Tiong in den Papierkorb. Einstellungen und Protokolle liegen unter `~/Library/Application Support/Tiong`, `~/Library/Caches/Tiong` und `~/Library/Logs/Tiong`; diese Ordner kannst du ebenfalls löschen.
@@ -252,7 +254,7 @@ Welche Software in Tiong steckt und unter welchen Lizenzen, steht im Bereich „
 
 ## Was diese Fassung noch nicht kann
 
-- Die Testfassung ist nicht von Apple beglaubigt; beim ersten Öffnen ist ctrl-Klick › „Öffnen“ nötig.
+- Tiong ist nicht von Apple beglaubigt; beim ersten Öffnen ist ctrl-Klick › „Öffnen“ nötig.
 - Auf Apple Silicon rechnen Stimmumwandlung und Sprachsynthese auf dem Prozessor, nicht auf dem Grafikchip; nur die Spracherkennung nutzt ihn. Ein Test mit Pro Tools auf Apple Silicon steht noch aus.
 - Der MCP-Server lässt sich schalten, das Programm dazu fehlt aber noch.
 - Das fertige Ergebnis lässt sich vor dem Einsetzen nicht vorhören.

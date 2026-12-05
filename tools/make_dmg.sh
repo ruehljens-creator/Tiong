@@ -6,6 +6,8 @@
 #
 #   tools/make_dmg.sh            → dist/Tiong-<Version>-<intel|apple-silicon>.dmg
 #   UV=/pfad/zu/uv tools/make_dmg.sh
+#   MODELS=… WBIN=… tools/make_dmg.sh     Modelle und whisper.cpp von woanders (etwa beim Bau aus der öffentlichen Fassung)
+#   TEILE_MB=1900 tools/make_dmg.sh       zusätzlich in Teile unter 2 GB zerlegen (GitHub-Releases): .dmg + .002.dmgpart …
 set -eu
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 UV="${UV:-uv}"
@@ -14,8 +16,8 @@ case "$ARCH" in x86_64) NAME=intel ;; arm64) NAME=apple-silicon ;; *) echo "Unbe
 VERSION="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$REPO/backend/tiong/__init__.py")"
 PY="$("$UV" python find 3.11)"
 PYHOME="$(cd "$(dirname "$PY")/.." && pwd -P)"
-WBIN="$REPO/spikes/vendor/whisper.cpp/build/bin"
-MODELS="$REPO/spikes/models"
+WBIN="${WBIN:-$REPO/spikes/vendor/whisper.cpp/build/bin}"
+MODELS="${MODELS:-$REPO/spikes/models}"
 for f in "$WBIN/whisper-cli" "$MODELS/whisper/ggml-large-v3-turbo.bin" "$MODELS/chatterbox-ml/onnx/language_model_q4.onnx_data"; do
   [ -e "$f" ] || { echo "Fehlt: $f"; exit 1; }
 done
@@ -30,15 +32,22 @@ mkdir -p "$RT"
 echo "2/6 Python und Laufzeitpakete (nur requirements.lock, mit Prüfsummen)"
 cp -R "$PYHOME" "$RT/python"
 rm -f "$RT/python/lib/python3.11/EXTERNALLY-MANAGED"
+# Keine Spuren des Baurechners: alte .pyc (mit dessen Pfaden), Startskripte mit absoluten Pfaden, Installationsname der libpython
+find "$RT/python" -name __pycache__ -type d -prune -exec rm -rf {} +
+sed -i '' "s|$PYHOME|/Applications/Tiong.app/Contents/Resources/runtime/python|g" "$RT/python/lib/python3.11/_sysconfigdata_"*.py
+install_name_tool -id @rpath/libpython3.11.dylib "$RT/python/lib/libpython3.11.dylib"
 "$UV" pip install -q --python "$RT/python/bin/python3.11" --require-hashes --no-deps -r "$REPO/backend/requirements.lock"
 rm -rf "$RT/python/lib/python3.11/site-packages/pip" "$RT/python/lib/python3.11/site-packages/pip-"* \
        "$RT/python/lib/python3.11/idlelib" "$RT/python/lib/python3.11/tkinter" "$RT/python/lib/python3.11/turtledemo" \
        "$RT/python/lib/python3.11/test" "$RT/python/lib/python3.11/ensurepip" "$RT/python/share"
+find "$RT/python/bin" -mindepth 1 ! -name 'python3*' -exec rm -rf {} +          # pip-Startskripte: absolute Pfade, unnötig
 
 echo "3/6 Dienst"
 mkdir -p "$RT/backend"
 (cd "$REPO/backend" && tar --exclude='__pycache__' --exclude='*.pyc' -cf - tiong) | tar -xf - -C "$RT/backend"
-"$RT/python/bin/python3.11" -m compileall -q -j 0 "$RT/backend" "$RT/python/lib/python3.11" >/dev/null 2>&1 || true
+# -s/-p: in den .pyc steht der Installationspfad, nicht der Pfad des Baurechners
+"$RT/python/bin/python3.11" -m compileall -q -f -j 0 -s "$RT" -p /Applications/Tiong.app/Contents/Resources/runtime \
+  "$RT/backend" "$RT/python/lib/python3.11" >/dev/null 2>&1 || true
 
 echo "4/6 Spracherkennung (whisper.cpp)"
 mkdir -p "$RT/whisper"
@@ -64,6 +73,10 @@ cp "$MODELS/whisper/ggml-large-v3-turbo.bin" "$RT/models/whisper/"
 cp "$REPO/voices"/*.wav "$REPO/voices"/*.json "$RT/voices/"
 
 echo "6/6 Signieren (ad hoc) und DMG"
+strip -S "$APP/Contents/MacOS/Tiong"                                         # Objektpfade des Baurechners
+# Sperre: Kein Pfad des Baurechners darf ausgeliefert werden (whisper.cpp dafür mit -ffile-prefix-map=<Quelle>=whisper.cpp bauen)
+LEAK="$(LC_ALL=C grep -ral -e "$HOME" -e "$REPO" "$APP" --exclude-dir=models | sed "s|$APP/||" | head -5)"
+[ -z "$LEAK" ] || { echo "Pfade des Baurechners in:"; echo "$LEAK"; exit 1; }
 find "$RT" -type f \( -name '*.so' -o -name '*.dylib' \) -exec codesign --force --sign - {} \; 2>/dev/null
 codesign --force --sign - "$RT/whisper/whisper-cli" "$RT/python/bin/python3.11"
 codesign --force --sign - "$APP"
@@ -79,3 +92,10 @@ hdiutil create -quiet -volname "Tiong $VERSION ($NAME)" -srcfolder "$STAGE" -fs 
 rm -rf "$STAGE"
 (cd "$(dirname "$OUT")" && shasum -a 256 "$(basename "$OUT")" > "$(basename "$OUT").sha256")
 echo "Fertig: $OUT ($(du -h "$OUT" | cut -f1))"
+if [ -n "${TEILE_MB:-}" ]; then
+  T="$REPO/dist/teile-$NAME"
+  rm -rf "$T" && mkdir -p "$T"
+  hdiutil segment -quiet -segmentSize "${TEILE_MB}m" -o "$T/Tiong-$VERSION-$NAME" "$OUT"
+  (cd "$T" && shasum -a 256 * > "Tiong-$VERSION-$NAME.sha256")
+  echo "Teile: $(ls "$T" | tr '\n' ' ')"
+fi
