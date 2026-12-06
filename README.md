@@ -1,7 +1,20 @@
+<p align="center"><img src="assets/vorschau.png" alt="Tiong – Stimmverfremdung für Pro Tools. Alles lokal, kein Datenabfluss." width="720"></p>
+
+<p align="center">
+  <a href="../../releases/latest"><img alt="Download: neueste Version" src="https://img.shields.io/badge/Download-neueste%20Version-f5b700"></a>
+  <img alt="macOS 13+, Intel und Apple Silicon" src="https://img.shields.io/badge/macOS-13%2B%20%C2%B7%20Intel%20%26%20Apple%20Silicon-243041">
+  <img alt="Pro Tools 2026.4+" src="https://img.shields.io/badge/Pro%20Tools-2026.4%2B-243041">
+  <img alt="100 % offline" src="https://img.shields.io/badge/offline-100%20%25-f5b700">
+  <a href="LICENSE"><img alt="Lizenz MPL-2.0" src="https://img.shields.io/badge/Lizenz-MPL--2.0-243041"></a>
+</p>
+
 # Tiong – Stimmverfremdung für Pro Tools
 
 Tiong verfremdet O-Töne direkt aus Pro Tools heraus, damit die sprechende Person nicht mehr an ihrer Stimme zu erkennen ist –
 zum Schutz von Quellen, Informantinnen und Informanten. Das Ergebnis kommt samplegenau an dieselbe Stelle der Session zurück.
+Gedacht für Redaktionen in Radio, Fernsehen und Podcast, die O-Töne anonymisieren müssen, ohne Audio in eine Cloud zu geben.
+
+**[⬇ Herunterladen (Intel und Apple Silicon)](../../releases/latest)**
 
 **Alles lokal, kein Datenabfluss.** Tiong rechnet vollständig auf dem eigenen Mac. Im Betrieb gibt es keine einzige Verbindung
 ins Netz: keine Cloud, keine Telemetrie, keine Update-Abfragen, keine nachgeladenen Modelle. Das ist nicht nur versprochen,
@@ -54,6 +67,14 @@ des Quellenschutzes und Fehlerbehebung stehen im Handbuch: [`backend/tiong/docs/
 
 Tests: `cd backend && python -m pytest -q tests`. Die Modellgewichte sind nicht im Repository; `tools/dev-setup.sh` zeigt,
 wo sie für die Entwicklung erwartet werden.
+
+## In English
+
+**Tiong** anonymizes voices in Pro Tools recordings to protect sources and whistleblowers – entirely on your Mac, with no network
+connection at all (enforced by a macOS sandbox). Two ways: **voice conversion** (sample-accurate, keeps timing and delivery) or
+**transcribe, edit and re-speak** with a synthetic voice (removes voice, accent, wording cues). Built with SwiftUI, Python,
+whisper.cpp and Chatterbox via ONNX Runtime. User interface and manual are in German. Downloads for Intel and Apple Silicon:
+see [Releases](../../releases/latest).
 
 ## Lizenz
 
