@@ -13,3 +13,6 @@ dist/
 
 # Hörproben sind Arbeitsmaterial (39 MB); ausgeliefert werden nur die Stimmen in voices/. Erzeugbar mit tools/make_hoerproben_qwen.py.
 hoerproben/**/*.wav
+spikes/src/
+spikes/spektro/spektro
+spikes/spektro/spektro.png

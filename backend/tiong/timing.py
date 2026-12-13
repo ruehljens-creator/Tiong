@@ -7,10 +7,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
 from . import audio
+from .i18n import language
 
 
 def sekunden(s: float) -> str:
-    """Zeitangabe zum Vorlesen: deutsches Komma, Einheit ausgeschrieben."""
+    """Zeitangabe zum Vorlesen, Einheit ausgeschrieben: deutsch mit Komma, englisch mit Punkt."""
+    if language() == "en":
+        return f"{abs(s):.1f} seconds"
     return f"{abs(s):.1f}".replace(".", ",") + " Sekunden"
 
 

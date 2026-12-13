@@ -11,7 +11,8 @@ Nach zehn Minuten ohne Auftrag endet der Prozess und gibt seinen Speicher (bis 2
 """
 from __future__ import annotations
 import importlib, logging, multiprocessing, os, threading, time, traceback
-from .. import errors, netguard
+from .. import errors, i18n, netguard
+from ..i18n import T
 
 log = logging.getLogger("tiong.worker")
 IDLE_S = 600.0
@@ -81,8 +82,11 @@ def _serve(conn, factory: str, kwargs: dict, nice: int):
         except (EOFError, OSError):
             return
         try:
-            if method in ("convert", "synthesize"):
+            if method == "analyze":
+                send(("result", engine.analyze(args[0], lambda p: send(("progress", float(p))), lambda: False)))
+            elif method in ("convert", "synthesize"):
                 *pos, kw = args                                          # letzter Eintrag: Schlüsselwortargumente
+                i18n.set_language(kw.pop("ui_language", "de"))          # Meldungen in der Sprache der Oberfläche
                 out = getattr(engine, method)(*pos, lambda p: send(("progress", float(p))), lambda: False, **kw)
                 send(("result", (out, list(getattr(engine, "last_warnings", [])))))
             else:
@@ -154,8 +158,10 @@ class WorkerEngine:
                     if time.monotonic() > deadline:      # ein hängendes Rechenwerk blockiert Tiong nicht ewig
                         self.stop()
                         log.error("Rechenwerk: keine Antwort nach %.0f s (%s)", limit_s, method)
-                        raise errors.TiongError("rechenwerk_haengt", "Die Verarbeitung hat zu lange gedauert und wurde beendet. Die Session "
-                                                "wurde nicht verändert. Bitte versuche es mit einem kürzeren Abschnitt erneut.", 504)
+                        raise errors.TiongError("rechenwerk_haengt", T("Die Verarbeitung hat zu lange gedauert und wurde beendet. Die Session "
+                                                "wurde nicht verändert. Bitte versuche es mit einem kürzeren Abschnitt erneut.",
+                                                "Processing took too long and was stopped. The session was not changed. Please try again "
+                                                "with a shorter section."), 504)
                     if not self._conn.poll(0.1):
                         if not self._proc.is_alive():
                             raise EOFError
@@ -177,21 +183,28 @@ class WorkerEngine:
                     elif kind == "init_error":
                         self.stop()
                         log.error("Rechenwerk lässt sich nicht aufbauen: %s", payload)
-                        raise errors.TiongError("rechenwerk_startet_nicht", "Die Verarbeitung lässt sich nicht starten: Ein Teil von Tiong fehlt "
+                        raise errors.TiongError("rechenwerk_startet_nicht", T("Die Verarbeitung lässt sich nicht starten: Ein Teil von Tiong fehlt "
                                                 "oder ist beschädigt. Die Session wurde nicht verändert. Bitte wende dich an die Technik; "
-                                                "Einzelheiten stehen im Protokoll.", 500)
+                                                "Einzelheiten stehen im Protokoll.",
+                                                "Processing cannot start: a part of Tiong is missing or damaged. The session was not changed. "
+                                                "Please contact your technical support; details are in the log."), 500)
                     else:
                         log.error("Rechenwerk: %s (%s)", payload, method)
-                        raise errors.TiongError("rechenwerk_fehler", "Die Verarbeitung ist fehlgeschlagen. Die Session wurde nicht "
-                                                "verändert. Bitte versuche es erneut; Einzelheiten stehen im Protokoll.", 500)
+                        raise errors.TiongError("rechenwerk_fehler", T("Die Verarbeitung ist fehlgeschlagen. Die Session wurde nicht "
+                                                "verändert. Bitte versuche es erneut; Einzelheiten stehen im Protokoll.",
+                                                "Processing failed. The session was not changed. Please try again; details are in the log."), 500)
             except (EOFError, OSError, BrokenPipeError):
                 code = self.stop()
                 log.error("Rechenprozess unerwartet beendet (%s, Exit-Code %s)", method, code)
                 if code == -9:                           # vom System beendet: fast immer Speichermangel
-                    raise errors.TiongError("rechenwerk_beendet", "Die Verarbeitung wurde vom System beendet, vermutlich wegen zu wenig "
-                                            "Arbeitsspeicher. Die Session wurde nicht verändert. Bitte versuche es mit einem kürzeren Abschnitt erneut.", 500)
-                raise errors.TiongError("rechenwerk_beendet", "Die Verarbeitung wurde unerwartet beendet. Die Session wurde nicht verändert. "
-                                        "Bitte versuche es erneut; bleibt der Fehler, wende dich an die Technik.", 500)
+                    raise errors.TiongError("rechenwerk_beendet", T("Die Verarbeitung wurde vom System beendet, vermutlich wegen zu wenig "
+                                            "Arbeitsspeicher. Die Session wurde nicht verändert. Bitte versuche es mit einem kürzeren Abschnitt erneut.",
+                                            "Processing was stopped by the system, probably because of too little memory. The session was not "
+                                            "changed. Please try again with a shorter section."), 500)
+                raise errors.TiongError("rechenwerk_beendet", T("Die Verarbeitung wurde unerwartet beendet. Die Session wurde nicht verändert. "
+                                        "Bitte versuche es erneut; bleibt der Fehler, wende dich an die Technik.",
+                                        "Processing ended unexpectedly. The session was not changed. Please try again; if the error persists, "
+                                        "contact your technical support."), 500)
             finally:
                 if self.idle_s > 0 and self._proc is not None:
                     self._idle = threading.Timer(self.idle_s, self._stop_if_idle)
@@ -202,10 +215,19 @@ class WorkerEngine:
     def speaker_similarity(self, mono, voice, cancelled=None) -> float:
         return self._call("speaker_similarity", (mono, voice), None, cancelled, 300.0)
 
+    def analyze(self, mono16, progress, cancelled) -> dict:
+        return self._call("analyze", (mono16,), progress, cancelled, 600.0 + 60.0 * len(mono16) / 16000)
+
+    def embed(self, mono16):
+        return self._call("embed", (mono16,), None, None, 300.0)
+
+    def denoise(self, mono48):
+        return self._call("denoise", (mono48,), None, None, 300.0 + 2.0 * len(mono48) / 48000)
+
     def convert(self, mono, voice, progress, cancelled):
-        out, self.last_warnings = self._call("convert", (mono, voice, {}), progress, cancelled, 600.0 + 60.0 * len(mono) / self.sample_rate)
+        out, self.last_warnings = self._call("convert", (mono, voice, {"ui_language": i18n.language()}), progress, cancelled, 600.0 + 60.0 * len(mono) / self.sample_rate)
         return out
 
-    def synthesize(self, text, voice, progress, cancelled, style=None):
-        out, self.last_warnings = self._call("synthesize", (text, voice, {"style": style}), progress, cancelled, 600.0 + 3.0 * len(text))
+    def synthesize(self, text, voice, progress, cancelled, style=None, language="de"):
+        out, self.last_warnings = self._call("synthesize", (text, voice, {"style": style, "language": language, "ui_language": i18n.language()}), progress, cancelled, 600.0 + 3.0 * len(text))
         return out

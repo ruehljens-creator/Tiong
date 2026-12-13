@@ -67,8 +67,8 @@ def quantize(audio: np.ndarray, subtype: str) -> np.ndarray:
     return (_to_int(audio, bits) / float(2 ** (bits - 1))).astype(np.float32)
 
 
-def write(path: str | Path, audio: np.ndarray, sr: int, subtype: str = "PCM_24") -> None:
-    """Schreibt float-Audio [frames] oder [frames, channels] als WAV. Werte außerhalb ±1 werden begrenzt."""
+def encode(audio: np.ndarray, sr: int, subtype: str = "PCM_24") -> bytes:
+    """float-Audio [frames] oder [frames, channels] als WAV-Bytes. Werte außerhalb ±1 werden begrenzt."""
     a = np.asarray(audio)
     if a.ndim == 1:
         a = a[:, None]
@@ -88,5 +88,10 @@ def write(path: str | Path, audio: np.ndarray, sr: int, subtype: str = "PCM_24")
     block = ch * bits // 8
     fmt = struct.pack("<HHIIHH", tag, ch, sr, sr * block, block, bits)
     pad = b"\x00" if len(raw) & 1 else b""
-    Path(path).write_bytes(b"RIFF" + struct.pack("<I", 4 + 8 + len(fmt) + 8 + len(raw) + len(pad)) + b"WAVE"
-                           + b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(raw)) + raw + pad)
+    return (b"RIFF" + struct.pack("<I", 4 + 8 + len(fmt) + 8 + len(raw) + len(pad)) + b"WAVE"
+            + b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(raw)) + raw + pad)
+
+
+def write(path: str | Path, audio: np.ndarray, sr: int, subtype: str = "PCM_24") -> None:
+    """Schreibt float-Audio als WAV-Datei."""
+    Path(path).write_bytes(encode(audio, sr, subtype))

@@ -7,6 +7,8 @@ SUP="$HOME/Library/Application Support/Tiong"
 mkdir -p "$SUP/models" "$SUP/voices"
 ln -sfn "$REPO/spikes/models/chatterbox-ml" "$SUP/models/chatterbox-ml"
 ln -sfn "$REPO/spikes/models/whisper" "$SUP/models/whisper"
+ln -sfn "$REPO/spikes/models/separation" "$SUP/models/separation"      # Stimme freistellen
+ln -sfn "$REPO/spikes/models/denoise" "$SUP/models/denoise"            # Editor: Rauschminderung (DeepFilterNet3)
 cat > "$SUP/launch.json" <<JSON
 {
   "python": "$REPO/backend/.venv/bin/python",

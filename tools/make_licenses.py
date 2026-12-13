@@ -44,7 +44,11 @@ def main():
          "Programm wie Tiong benutzt und weitergegeben werden. Die vollständigen Lizenztexte stehen weiter unten.", "",
          "## Modelle", "",
          "- **Chatterbox Multilingual** (Resemble AI), Stimmumwandlung und Sprachsynthese, als ONNX-Fassung – MIT",
-         "- **Whisper large-v3-turbo** (OpenAI), Spracherkennung, im Format von whisper.cpp – MIT", "",
+         "- **Whisper large-v3-turbo** (OpenAI), Spracherkennung, im Format von whisper.cpp – MIT",
+         "- **TIGER-speech** (Mohan Xu, Kai Li, Guo Chen, Xiaolin Hu; Tsinghua-Universität), Trennen gleichzeitig sprechender Stimmen "
+         "in „Stimme freistellen“, als ONNX-Fassung – Gewichte Apache-2.0, Programmcode MIT.",
+         "- **pyannote segmentation-3.0** (Hervé Bredin, CNRS), erkennt in „Stimme freistellen“, wer wann spricht – MIT. "
+         "ONNX-Fassung aus dem Projekt sherpa-onnx (Apache-2.0).", "",
          "## Ersatzstimmen", "",
          "- 24 synthetische Stimmen, erzeugt mit dem Sprachmodell **Qwen3-TTS-12Hz-1.7B-VoiceDesign** (Alibaba, Qwen-Team) aus einer "
          "Textbeschreibung, ohne Aufnahme eines bestimmten Menschen – Apache-2.0. Ausgeliefert werden nur die erzeugten Aufnahmen, nicht das Modell.", "",
@@ -66,6 +70,10 @@ def main():
         T.extend([f"## {title}", "", "```", body.strip(), "```", ""])
     add("Chatterbox Multilingual – MIT", "MIT License\n\nCopyright (c) 2025 Resemble AI\n\n" + MIT_TEXT)
     add("Whisper (Modell) – MIT", "MIT License\n\nCopyright (c) 2022 OpenAI\n\n" + MIT_TEXT)
+    add("TIGER-speech (Gewichte, JusperLee/TIGER-speech) – Apache-2.0", "Copyright Mohan Xu, Kai Li, Guo Chen, Xiaolin Hu.\n\n" + texts("opentelemetry-api"))
+    add("TIGER (Programmcode, aus dem die ONNX-Fassung entstand) – MIT", (REPO / "spikes/vendor/TIGER/LICENSE").read_text())
+    add("pyannote segmentation-3.0 – MIT", "MIT License\n\nCopyright (c) 2022 CNRS\n\n" + MIT_TEXT)
+    add("sherpa-onnx (ONNX-Fassung von pyannote segmentation-3.0) – Apache-2.0", "Copyright the k2-fsa / sherpa-onnx authors.\n\n" + texts("opentelemetry-api"))
     add("Qwen3-TTS-12Hz-1.7B-VoiceDesign (Ersatzstimmen) – Apache-2.0", "Copyright Alibaba Cloud (Qwen Team).\n\n" + texts("opentelemetry-api"))
     add("whisper.cpp – MIT", (REPO / "spikes/vendor/whisper.cpp/LICENSE").read_text())
     add("IBM Plex Sans – SIL Open Font License 1.1", (REPO / "app/Resources/Fonts/IBM-Plex-LICENSE.txt").read_text())

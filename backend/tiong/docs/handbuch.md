@@ -1,6 +1,6 @@
 # Tiong – Handbuch
 
-Stand: Entwicklungsfassung 0.1.0. Was noch fehlt, steht am Ende unter „Was diese Fassung noch nicht kann“.
+Stand: Entwicklungsfassung 0.4.0. Was noch fehlt, steht am Ende unter „Was diese Fassung noch nicht kann“.
 
 ## Wozu Tiong da ist
 
@@ -62,6 +62,101 @@ Vor der Freigabe wählst du die Länge der neuen Fassung. In beiden Fällen spri
 
 Löschst du den Text eines Abschnitts, bleibt die Stelle still. Tiong merkt sich deine Wahl.
 
+## Stimme freistellen (eigene Funktion)
+
+„Stimme freistellen“ ist eine zweite, eigene Funktion von Tiong mit eigenem Reiter oben im Fenster. Sie hat mit dem Verfremden nichts zu tun: **Sie verfremdet nicht, die Stimme bleibt erkennbar.** Zum Schutz einer Quelle nimmst du den Reiter „Verfremden“.
+
+Wozu: Sprechen in einem O-Ton mehrere Personen, holt Tiong eine davon in den Vordergrund oder stellt sie ganz frei. Das geht mit Mono- und Stereo-O-Tönen. Länge und Lage bleiben samplegenau, das Ergebnis kommt an dieselbe Stelle.
+
+### So gehst du vor
+
+1. Wechsle oben auf den Reiter „Stimme freistellen“.
+2. Markiere in Pro Tools die Stelle, die du bearbeiten willst.
+3. Wähle, wie Tiong die Stimme bestimmt (siehe unten), was herauskommen soll und wohin das Ergebnis kommt.
+4. Drücke „Stimme freistellen“.
+
+### Welche Stimme?
+
+- **Tiong erkennt die Stimmen:** Tiong sucht in der markierten Stelle nach den Personen und bietet sie dir als „Stimme 1“, „Stimme 2“ und so weiter an, jede mit einer Hörprobe von wenigen Sekunden. Du hörst sie an und wählst mit „Diese nehmen“. Solange du nicht wählst, geschieht in der Session nichts. Nach 30 Minuten ohne Auswahl verwirft Tiong die Hörproben. Tiong bietet höchstens sechs Stimmen an und nur Personen, die mindestens zwei Sekunden allein sprechen.
+- **Referenzstimme:** Markiere in Pro Tools eine Stelle, an der nur die gewünschte Person spricht, mindestens 3 Sekunden, am besten aus derselben Aufnahme. Drücke „Markierte Stelle als Referenz merken“. Die Session wird dabei nicht verändert. Markiere danach die Stelle, die du bearbeiten willst, und starte. Tiong merkt sich nur einen Stimmabdruck (eine Zahlenreihe, kein Audio), und zwar im Arbeitsspeicher. Er gilt für mehrere Aufträge, wird nach 30 Minuten verworfen und beim Beenden gelöscht. Sprechen in der Referenz zwei Personen, lehnt Tiong sie ab.
+- **Alle Stimmen:** Tiong legt für jede erkannte Stimme eine eigene neue Spur direkt unter dem O-Ton an. Die Spuren heißen wie die Quellspur mit der Endung „.tiong Stimme 1“, „.tiong Stimme 2“ und so weiter; die Stimme mit der längsten Sprechzeit kommt zuerst. Jede Spur liegt an derselben Stelle und ist genau so lang wie die markierte Stelle. Was auf jeder Spur herauskommt, bestimmst du wie beim einzelnen Freistellen: **Vordergrund** – die Stimme steht vorn, die anderen bleiben um den eingestellten Abstand leiser hörbar; **Isolieren** – nur diese Stimme, dazwischen Stille. Eine einzeln abgehörte isolierte Spur klingt deshalb abgehackt, und Pausen, Raumton und Geräusche liegen auf keiner Spur. Eine Auswahl gibt es hier nicht, das Original bleibt unberührt, Verfremden ist nicht möglich. Wo mehrere gleichzeitig sprechen, bleiben auf jeder Spur Reste der anderen. Stimmen, die nur über andere hinweg sprechen und nie allein, kann Tiong nicht immer sicher einer Person zuordnen; dann bekommen sie eine eigene kurze Spur.
+
+### Was herauskommt
+
+- **Vordergrund:** Die gewählte Stimme bleibt, wie sie ist; alle anderen werden um den eingestellten Abstand leiser (3 bis 30 dB, Vorgabe 12 dB). Der leise Rest verdeckt die Stellen, an denen die Trennung nicht ganz gelingt. Das ist für die meisten Fälle die bessere Wahl.
+- **Isolieren:** Nur die gewählte Stimme. Hier hörst du die Grenzen der Trennung am deutlichsten.
+
+Die gewählte Stimme und der Rest ergeben zusammen genau das Original. Bei Stereo bleibt die Lage im Stereobild erhalten.
+
+### Zusätzlich verfremden
+
+Mit dem Haken „Nur die freigestellte Person verfremden“ wandelt Tiong die freigestellte Stimme zusätzlich mit Weg A um (Ersatzstimme aus dem Reiter „Verfremden“) und mischt den Rest unverändert zurück. Bei „Isolieren“ entfällt der Rest.
+
+**Achtung, Quellenschutz:** Die Trennung gelingt nie vollständig. Im unveränderten Rest kann die Originalstimme leise weiter zu hören sein, vor allem dort, wo zwei gleichzeitig sprechen. Tiong weist nach dem Auftrag darauf hin. Höre die Stelle genau ab. Im Zweifel verfremde die ganze Stelle im Reiter „Verfremden“ oder nimm „Isolieren“. Mit Weg B lässt sich das Freistellen nicht verbinden.
+
+### Wie lange es dauert
+
+Auf einem Intel-Mac etwa das Doppelte der Dauer der Stelle. Auf Apple Silicon geht es schneller. Du kannst jederzeit abbrechen.
+
+### Grenzen
+
+Gemessen an echten Aufnahmen (Radio, Dialektaufnahmen, Fernsehdebatten):
+
+- **Gut:** Gespräche, in denen sich die Personen abwechseln und einander kurz ins Wort fallen. Das ist der Normalfall im Interview.
+- **Ähnliche Stimmen:** Klingen zwei Personen ähnlich (gleiches Geschlecht, ähnliche Stimmlage, derselbe Dialekt), verwechselt Tiong sie stellenweise. Die andere Person wird dann zu wenig abgesenkt, oder Teile der gewählten Person fehlen. Eine Referenz aus derselben Aufnahme hilft etwas.
+- **Hall und Raumklang:** In halligen Räumen gelingt die Trennung deutlich schlechter, und Tiong bietet manchmal mehr Stimmen an, als Personen sprechen.
+- **Langes gleichzeitiges Sprechen:** Spricht jemand viele Sekunden lang durchgehend über eine andere Person (etwa ein Reporter über einen O-Ton), trennt Tiong das, solange sich die Stimmen deutlich unterscheiden und der Raum trocken klingt. Es bleiben aber hörbare Reste der anderen Stimme, mehr als bei kurzen Überlappungen. Bei Hall oder ähnlichen Stimmen gelingt dieser Fall oft nicht: Tiong ordnet dann falsch zu oder findet die Stimme nicht. Tiong weist darauf hin, wenn die Stelle Überlappungen enthält.
+- **Leise Stimme unter einer lauten:** Die Trennung arbeitet auch, wenn die gewünschte Stimme deutlich leiser ist als die andere – bis etwa 15 dB Unterschied brauchbar, darüber zunehmend mit Resten und Lücken.
+- **Mehr als zwei gleichzeitig:** Tiong trennt gleichzeitiges Sprechen nur in zwei Stimmen. Sprechen drei durcheinander, bleibt das Ergebnis unsauber.
+- **Geräusche, Atmo, Musik:** Tiong entfernt sie nicht. Sie bleiben bei der Person, die gerade spricht. Tiong ist kein Entrauscher.
+- **Höhen:** Die Modelle hören nur bis 8 kHz. Darüber entscheidet Tiong nach dem Bereich darunter; scharfe S-Laute der anderen Person können deshalb durchkommen.
+- **Sehr kurze Einwürfe** („mhm“, „ja“) unter etwa einer Sekunde ordnet Tiong oft der falschen Person zu.
+- Sprache und Dialekt spielen keine Rolle; die Trennung arbeitet ohne Spracherkennung.
+
+Höre das Ergebnis immer ab. Bei „Auf neuer Spur“ bleibt das Original zum Vergleich darüber liegen.
+
+## Editor (Expertenmodus)
+
+Der Editor bearbeitet eine Stelle so, wie man es von Programmen zur Geräuschminderung kennt: mit Spektrogramm und in Ebenen. Er verfremdet nicht. Du schaltest ihn in den Einstellungen unter „Expertenmodus“ ein; dann gibt es den dritten Reiter „Editor“.
+
+### So gehst du vor
+
+1. Markiere in Pro Tools die Stelle (höchstens 5 Minuten) und wähle im Reiter „Editor“ **„Markierte Stelle im Editor öffnen“** (Befehl-Eingabe).
+2. Tiong holt die Stelle samt Überhang und berechnet die Ebenen. Das dauert etwa zweimal so lange wie die Stelle.
+3. Das **Editor-Fenster** geht auf. Bearbeite, höre ab, vergleiche.
+4. **„Fertig: In Pro Tools einsetzen“** (Befehl-Eingabe) setzt das Ergebnis ein – wie bei den anderen Funktionen auf neuer Spur oder auf der Spur des O-Tons, mit Überhang. **„Verwerfen“** (Befehl-Punkt) lässt nach einer Rückfrage die Session unverändert.
+
+### Die Ebenen
+
+- **Geräusch:** alles, was die Rauschminderung (DeepFilterNet3) nicht für Sprache hält – Rauschen, Wind, Verkehr, Klappern.
+- **Stimme 1, Stimme 2 …:** jede erkannte Person für sich. Erkennt Tiong nur eine Person, heißt die Ebene „Sprache“.
+- **Rest:** Sprache, die keiner Person sicher gehört, etwa wo zwei zugleich sprechen, und Raumklang.
+
+Zusammen ergeben die Ebenen genau das Original. **„Allein“** spielt den unbearbeiteten Inhalt einer Ebene, **„Hören, was entfernt wurde“** den Unterschied zwischen Original und Ergebnis.
+
+### Bearbeiten
+
+- **Auswahl:** Im Spektrogramm wählst du durch Ziehen Zeit und Frequenz, in der Wellenform nur die Zeit. Ohne Maus: Felder „Von“, „Bis“, „Ab (Hz)“, „Bis (Hz)“. „Markierte Stelle“ wählt genau die in Pro Tools markierte Stelle; der Überhang davor und dahinter ist abgedunkelt. Ohne Auswahl wirken die Werkzeuge auf die ganze Stelle.
+- **Pegel einer Ebene:** „Stumm“, „−6 dB“, „+3 dB“ an jeder Ebene, oder Ebene und Pegel wählen und „Auf Auswahl anwenden“ (Befehl-G). Die Kanten werden weich geblendet (einstellbar).
+- **Gainline:** eine Lautstärkelinie über der Wellenform – für alles oder für eine Ebene (Feld „Ebene“). Doppelklick setzt einen Punkt, Ziehen verschiebt ihn, Doppelklick auf einen Punkt löscht ihn. Mit der Tastatur: Wellenform anwählen, Pfeil links und rechts wählt einen Punkt, Pfeil hoch und runter ändert ihn um 0,5 dB, Entfernen löscht ihn; Zeit und Pegel stehen auch als Felder daneben. Ganz unten heißt stumm.
+- **Lautheit ausgleichen** (Befehl-Umschalt-L): Tiong misst, wie laut die Sprache ist (Lautheit nach ITU-R BS.1770 in 400-ms-Fenstern, also wie der „Momentary“-Wert, nur über Sprache), und schlägt eine Gainline für „Alles“ vor. **Ziel:** Vorgabe −23 LUFS (EBU R128), einstellbar von −40 bis −10 LUFS; ausgeschaltet behält die Stelle ihre mittlere Lautheit. **Natürlicher Klang:** Der Abstand zum Ziel wird als fester Grundpegel ausgeglichen. Von den Schwankungen bleibt bis 1,5 dB alles, wie es ist, nur Größeres wird angeglichen, höchstens um den eingestellten Wert (1 bis 12 dB). Innerhalb der Sprache ändert sich der Pegel nur langsam, die Wechsel liegen in den Pausen. Pausen werden nicht angehoben, keine Spitze geht über −1 dBFS. **Reaktion** (Schieberegler, 0,2 bis 5 s, Vorgabe 0,7 s): schnell gleicht fast jedes Wort an, langsam nur ganze Sätze und Absätze; gilt beim nächsten Ausgleichen. Danach steht im Feld, wie laut die Sprache vorher und nachher ist, dazu die integrierte Lautheit. Mit Auswahl gilt alles nur dort. Der Vorschlag ersetzt die bisherige Linie von „Alles“ in diesem Bereich; die Punkte kannst du danach verschieben, Befehl-Z nimmt alles zurück.
+- **Rauschen mit Profil:** Wähle eine Stelle, an der nur das Rauschen zu hören ist, „Auswahl als Rauschprofil merken“, dann die zu bearbeitende Stelle wählen und „Rauschminderung anwenden“. Gut für gleichmäßiges Rauschen; für alles andere ist die Ebene „Geräusch“ die bessere Wahl.
+- **Netzbrummen:** 50 oder 60 Hz mit Oberwellen, in der Auswahl oder auf der ganzen Stelle.
+- **Rückgängig** (Befehl-Z) und **Wiederholen** (Befehl-Umschalt-Z) gehen Schritt für Schritt.
+
+### Hören und Ansicht
+
+- **Leertaste** spielt ab oder hält an; mit Auswahl spielt nur die Auswahl, mit **Schleife** (L) immer wieder. Ein Klick ins Bild setzt die Abspielposition.
+- **A/B** (Taste B) wechselt zwischen Original und Ergebnis an derselben Stelle; auch das Spektrogramm zeigt dann das jeweils andere.
+- **Vergrößern** (=), **Verkleinern** (-), **Auf Auswahl zoomen** (Z) und der Regler darunter bestimmen den sichtbaren Ausschnitt.
+
+### Gut zu wissen
+
+- Wo du nichts änderst, bleibt das Original Sample für Sample erhalten. Geändert wird nur in den bearbeiteten Bereichen, mit kurzer Überblendung an deren Rand.
+- Die Bearbeitung liegt nur im Arbeitsspeicher und wird nicht gespeichert. Nach 60 Minuten ohne Änderung und ohne Abhören wird sie verworfen; die Session bleibt dann unverändert. Fünf Minuten vorher warnt das Fenster, „Offen halten“ verlängert die Frist.
+- Solange du in einem Zahlenfeld schreibst, ruhen die Tasten ohne Befehlstaste (Leertaste, B, L, =, -, Z, Esc) sowie Befehl-A und Befehl-Z; sie wirken dann im Feld.
+- Der Editor ist nicht über den MCP-Server bedienbar, weil er Ton herausgibt.
+
 ## Ersatzstimmen und Vorhören
 
 Es gibt 24 Stimmen: „Weiblich 1“ bis „Weiblich 12“ und „Männlich 1“ bis „Männlich 12“. Innerhalb jeder Gruppe sind sie von der höchsten zur tiefsten Stimmlage geordnet, benachbarte Nummern klingen also ähnlich. Alle sind trocken, also ohne Raum und Hall. Jede Stimme ist künstlich, ein Sprachmodell hat sie aus einer Beschreibung erzeugt. Hinter keiner steht die Aufnahme eines bestimmten Menschen. Kinderstimmen gibt es nicht.
@@ -82,6 +177,12 @@ Unter Einstellungen › „Klang der Ersatzstimme (Weg B)“ stellst du zwei Reg
 - **Ausdruck:** Wie stark die Stimme betont. Viel Ausdruck kann übertrieben klingen.
 
 Die Mitte (50 Prozent) ist die empfohlene Einstellung. Ändere in kleinen Schritten und höre das Ergebnis gegen. Mit „Auf die Mitte zurücksetzen“ kommst du zur Empfehlung zurück. Die Regler lassen sich auch mit den Pfeiltasten bedienen.
+
+## Sprachen: Deutsch und Englisch
+
+**Sprache der Oberfläche:** Unter Einstellungen › „Sprache der Oberfläche / Interface language“ wählst du Deutsch oder English. Tiong stellt dann Menüs, Meldungen, Hinweise, die Namen der Ersatzstimmen und dieses Handbuch um. Beim ersten Start richtet sich Tiong nach der Sprache von macOS. Hinweise zu einem Auftrag, der beim Umschalten schon läuft, bleiben in der alten Sprache.
+
+**Sprache im O-Ton:** Vor dem Start wählst du unter „Sprache im O-Ton“, ob die Person Deutsch oder Englisch spricht. Das gilt für Weg B: Die Spracherkennung schreibt in dieser Sprache, die Ersatzstimme spricht mit der passenden Aussprache, und Zahlen, Jahreszahlen, Datumsangaben, Uhrzeiten und Beträge werden nach den Regeln dieser Sprache ausgeschrieben (aus „2019“ wird im Englischen „twenty nineteen“). Weg A ist von der Sprache unabhängig. Wähle die Sprache passend zum O-Ton, nicht zur Oberfläche: Eine falsche Einstellung kann die Erkennung verschlechtern oder den Text übersetzen statt abschreiben.
 
 ## Transkript prüfen und freigeben (Weg B)
 
@@ -105,6 +206,10 @@ Namen und Fachwörter, die falsch gesprochen werden, trägst du in den Einstellu
 - **Auf der Spur des O-Tons:** Das Ergebnis überdeckt die markierte Stelle. Ist es kürzer, füllt Tiong den Rest mit Stille, damit vom Original nichts stehen bleibt. Ist es länger, weicht Tiong auf eine neue Spur aus, damit nichts überschrieben wird. Hier kann Tiong nicht nachmessen; höre die Stelle gegen.
 
 In beiden Fällen liegt das Original weiter in der Clipliste und in den Audiodateien der Session. Wenn die Session das Haus verlässt, musst du es dort selbst entfernen.
+
+Der Clip, den Tiong einsetzt, sagt im Namen, was gemacht wurde: zum Beispiel „Tiong_Verfremdet-A_weiblich-05_3f2a“ (Weg A mit dieser Ersatzstimme), „Tiong_Verfremdet-B_…“, „Tiong_Vordergrund-12dB_…“, „Tiong_Isoliert_…“ oder „Tiong_Stimme-2_Isoliert_…“. Die vier Zeichen am Ende halten mehrere Ergebnisse auseinander. Spurname, Sessionname und Inhalt stehen nie im Clipnamen.
+
+**Überhang (Handles):** Tiong bearbeitet vor und hinter der markierten Stelle etwas mit, standardmäßig je 1 Sekunde (einstellbar unter Einstellungen → „Überhang (Handles)“, 0 bis 5 Sekunden). Eingesetzt wird genau die Markierung. Der bearbeitete Überhang liegt unsichtbar im Clip; ziehst du die Clipkanten in Pro Tools auf, kommt er zum Vorschein – verfremdet bzw. bearbeitet wie der Rest, nie das Original. Liegt die Markierung näher als der Überhang am Anfang der Session, wird vorn entsprechend weniger genommen. Beim Merken einer Referenzstimme gilt kein Überhang. Nimmt Pro Tools den Clip mit Überhang nicht an, setzt Tiong das Ergebnis ohne Überhang ein und sagt das in einem Hinweis.
 
 Das Einsetzen kannst du in Pro Tools mit „Rückgängig“ zurücknehmen.
 
@@ -149,8 +254,12 @@ Einzelheiten für die Technik stehen im Protokoll im Ordner „Library/Logs/Tion
 - Freigeben und neu sprechen: Befehl-Umschalt-Eingabe
 - Vorhören und Anhalten: Befehl-P
 - Weg A und Weg B: Befehl-1 und Befehl-2
+- Reiter „Verfremden“ und „Stimme freistellen“: Befehl-Umschalt-1 und Befehl-Umschalt-2
+- Stimme freistellen (im Reiter „Stimme freistellen“): Befehl-Eingabe
+- Markierte Stelle als Referenz merken: Befehl-R
 - Schrift größer, kleiner, normal: Befehl-Plus, Befehl-Minus, Befehl-0
 - Frist verlängern: Befehl-Umschalt-F
+- Reiter „Editor“ (Expertenmodus): Befehl-Umschalt-3; im Editor-Fenster: Leertaste, B, L, =, -, Z, Befehl-Z, Befehl-Umschalt-Z, Befehl-G, Befehl-Umschalt-L, Befehl-A, Esc, Befehl-Eingabe, Befehl-Punkt (siehe „Editor“)
 - Einstellungen: Befehl-Komma
 
 Die Befehle für den Auftrag stehen in der Menüleiste unter „Auftrag“, die Schriftgröße unter „Darstellung“. Dieses Handbuch und die Lizenzen findest du unter „Hilfe“ und im Fenster über „Einstellungen“. Wohin das Ergebnis kommt und die Farbdarstellung wählst du im Fenster.
@@ -187,6 +296,7 @@ Den Schalter kann nur ein Mensch in Tiong umlegen, nie das andere Programm.
 - Der O-Ton liegt während der Verarbeitung nur im Arbeitsspeicher. Die Datei, die Pro Tools dafür kurz in den Session-Ordner schreibt, löscht Tiong sofort nach dem Einlesen.
 - Das Transkript liegt nur im Arbeitsspeicher und wird nach dem Auftrag verworfen.
 - Beim Beenden löscht Tiong seine Zwischenordner und Zugangsschlüssel.
+- Stimme freistellen: Die Hörproben der erkannten Stimmen und der Stimmabdruck der Referenz liegen nur im Arbeitsspeicher. Die Hörproben verschwinden mit der Auswahl, der Stimmabdruck nach 30 Minuten und beim Beenden. Über den MCP-Server gibt Tiong keine Hörproben heraus.
 - In den Protokollen stehen keine Inhalte und keine Namen aus der Session. Ausnahme: Lehnt Pro Tools einen Befehl ab, steht der Wortlaut dieser Ablehnung im Protokoll, und der kann einen Spurnamen enthalten.
 
 ## Technische Beschreibung
@@ -221,7 +331,7 @@ Alles, was die App kann, geht über die lokale Schnittstelle unter `/v1`. Sie la
 
 Die App und der MCP-Server haben verschiedene Schlüssel. Der Schlüssel des MCP-Servers darf nur, was unter „Bedienung durch andere Programme“ steht.
 
-Fehler haben immer dieselbe Form: ein Kennwort, eine Schwere, ein deutscher Satz und die Angabe, ob die Session verändert wurde.
+Fehler haben immer dieselbe Form: ein Kennwort, eine Schwere, ein Satz in der Sprache der Oberfläche und die Angabe, ob die Session verändert wurde.
 
 ### Ablauf eines Auftrags
 
@@ -234,6 +344,17 @@ Fehler haben immer dieselbe Form: ein Kennwort, eine Schwere, ein deutscher Satz
 7. **Aufräumen:** Zwischenordner und Transkript werden gelöscht, auch bei Fehler und Abbruch.
 
 Es läuft immer nur ein Auftrag. Jeder Befehl an Pro Tools hat ein Zeitlimit, jede Rechnung auch.
+
+### Stimme freistellen
+
+Im Rechenprozess, mit ONNX Runtime, ohne weitere Programme:
+
+1. **Wer spricht wann:** Das Modell pyannote segmentation-3.0 (6 MB) liefert in Fenstern von 10 Sekunden, welche von bis zu drei Personen gerade spricht und wo sie sich überlappen.
+2. **Wer ist wer:** Stücke von 1 bis 3 Sekunden, in denen jemand allein spricht, bekommen einen Stimmabdruck aus dem Sprecher-Encoder von Chatterbox (derselbe wie beim Verfremden). Ähnliche Abdrücke werden zu Personen zusammengefasst; die Referenz oder deine Auswahl bestimmt die Zielperson.
+3. **Trennen:** Alle Stellen mit Sprache gehen durch das Trennmodell TIGER-speech (16 kHz, 53 MB), in Fenstern von 6 Sekunden. Benutzt wird das Ergebnis nur dort, wo zwei gleichzeitig sprechen – auch dort, wo Schritt 1 das nicht bemerkt hat, das Trennmodell aber zwei Stimmen findet. Wo jemand allein spricht, bleibt das Original unangetastet.
+4. **Zurück in die Session-Qualität:** Aus dem Ergebnis entsteht eine Maske über Zeit und Frequenz, die Tiong auf das Original in voller Abtastrate und auf jeden Kanal anwendet. Deshalb bleiben Länge, Lage, Stereobild und Höhen erhalten, und Zielstimme plus Rest ergeben das Original.
+
+Export aus Pro Tools, Prüfen, Einsetzen und Aufräumen laufen wie bei jedem Auftrag. „Referenz merken“ exportiert nur und setzt nichts ein.
 
 ### Formate
 
@@ -259,4 +380,6 @@ Welche Software in Tiong steckt und unter welchen Lizenzen, steht im Bereich „
 - Der MCP-Server lässt sich schalten, das Programm dazu fehlt aber noch.
 - Das fertige Ergebnis lässt sich vor dem Einsetzen nicht vorhören.
 - Die Ersatzstimmen sind brauchbar, aber nicht herausragend. Bei Weg B klingt der Sprechrhythmus stellenweise maschinell, und die Sprachsynthese verändert vereinzelt Wörter. Kinderstimmen gibt es nicht.
+- Stimme freistellen hat deutliche Grenzen bei ähnlichen Stimmen, Hall und langem gleichzeitigem Sprechen; siehe dort unter „Grenzen“. Auf Apple Silicon ist die Funktion noch nicht gemessen, mit Pro Tools noch nicht im Ganzen erprobt.
+- O-Töne in anderen Sprachen als Deutsch und Englisch unterstützt Tiong in Weg B nicht. Mehrsprachige O-Töne erkennt Tiong nur in der gewählten Sprache.
 - Die Prüfung „Ersatzstimme gleicht dem O-Ton“ ist bei Telefonklang, starkem Rauschen und sehr kurzen Stellen unsicher.

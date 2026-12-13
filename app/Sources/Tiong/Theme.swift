@@ -63,7 +63,10 @@ struct Theme: Equatable {
         }
     }
     static func word(_ severity: String) -> String {
-        switch severity { case "ok": return "In Ordnung"; case "warnung": return "Hinweis"; case "fehler": return "Fehler"; default: return "Information" }
+        switch severity {
+        case "ok": return L("In Ordnung", "OK"); case "warnung": return L("Hinweis", "Note")
+        case "fehler": return L("Fehler", "Error"); default: return L("Information", "Information")
+        }
     }
 }
 

@@ -27,6 +27,11 @@ class Config:
     # Sperre „Original nie als Referenz“: ab dieser Ähnlichkeit der Sprecher-Einbettung gilt die Referenz als die Quelle selbst.
     # Gemessen: gleiche Aufnahme, anderer Ausschnitt 0,88–0,94; verschiedene Sprecher höchstens 0,66.
     same_speaker_threshold: float = 0.80
+    editor_max_s: float = 300.0                   # längste Stelle im Editor (Ebenen im Arbeitsspeicher, rund 0,5 GB bei 5 Minuten)
+    editor_timeout_s: float = 3600.0              # so lange bleibt eine Bearbeitung ohne Änderung offen, dann wird sie verworfen
+    reference_timeout_s: float = 1800.0           # so lange bleibt eine gemerkte Referenzstimme (Stimmabdruck) im Speicher
+    reference_min_s: float = 3.0                  # kürzer trägt kein Stimmabdruck
+    reference_max_s: float = 30.0                 # mehr braucht die Referenz nicht
 
     @property
     def models_dir(self) -> Path: return _p("TIONG_MODELS_DIR", self.support_dir / "models")

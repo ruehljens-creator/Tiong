@@ -18,7 +18,8 @@ PY="$("$UV" python find 3.11)"
 PYHOME="$(cd "$(dirname "$PY")/.." && pwd -P)"
 WBIN="${WBIN:-$REPO/spikes/vendor/whisper.cpp/build/bin}"
 MODELS="${MODELS:-$REPO/spikes/models}"
-for f in "$WBIN/whisper-cli" "$MODELS/whisper/ggml-large-v3-turbo.bin" "$MODELS/chatterbox-ml/onnx/language_model_q4.onnx_data"; do
+for f in "$WBIN/whisper-cli" "$MODELS/whisper/ggml-large-v3-turbo.bin" "$MODELS/chatterbox-ml/onnx/language_model_q4.onnx_data" \
+         "$MODELS/separation/segmentation-3.0.onnx" "$MODELS/separation/tiger-speech-16k-6s.onnx" "$MODELS/denoise/dfn3/enc.onnx"; do
   [ -e "$f" ] || { echo "Fehlt: $f"; exit 1; }
 done
 file -L "$PY" | grep -q "$ARCH" || { echo "Python 3.11 ist nicht für $ARCH gebaut: $PY"; exit 1; }
@@ -70,6 +71,10 @@ for f in speech_encoder conditional_decoder embed_tokens language_model_q4; do
   cp "$MODELS/chatterbox-ml/onnx/$f.onnx" "$MODELS/chatterbox-ml/onnx/$f.onnx_data" "$RT/models/chatterbox-ml/onnx/"
 done
 cp "$MODELS/whisper/ggml-large-v3-turbo.bin" "$RT/models/whisper/"
+mkdir -p "$RT/models/separation"                                             # Stimme freistellen
+cp "$MODELS/separation/segmentation-3.0.onnx" "$MODELS/separation/tiger-speech-16k-6s.onnx" "$RT/models/separation/"
+mkdir -p "$RT/models/denoise/dfn3"                                           # Editor: Rauschminderung
+D="$MODELS/denoise/dfn3"; cp "$D/enc.onnx" "$D/erb_dec.onnx" "$D/df_dec.onnx" "$D/LICENSE-MIT" "$D/LICENSE-APACHE" "$RT/models/denoise/dfn3/"
 cp "$REPO/voices"/*.wav "$REPO/voices"/*.json "$RT/voices/"
 
 echo "6/6 Signieren (ad hoc) und DMG"

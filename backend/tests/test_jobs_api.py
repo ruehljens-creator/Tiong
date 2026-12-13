@@ -33,7 +33,7 @@ def test_status(rig):
     s = rig.client.get("/v1/status").json()
     assert s["protools"]["reachable"] and (s["mcp"]["enabled"], s["mcp"]["level"]) == (False, "steuerung") and s["job"] is None
     assert s["mcp"]["state_text"] and s["protools"]["state_text"] and s["network"]["state_text"]      # jeder Zustand hat Kennung und Text
-    assert set(s["engines"]) == {"stimmumwandlung", "spracherkennung", "sprachsynthese"}
+    assert set(s["engines"]) == {"stimmumwandlung", "spracherkennung", "sprachsynthese", "freistellen", "editor"}
 
 
 def test_stimmen_und_wege(rig):

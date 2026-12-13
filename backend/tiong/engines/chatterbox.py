@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from . import Voice
 from .. import audio, errors, wavio
+from ..i18n import T
 
 log = logging.getLogger("tiong.chatterbox")
 SR = 24000
@@ -26,7 +27,33 @@ class Chatterbox:
         self._lock = threading.Lock()
         self._refs: dict = {}
         self._tok = None
+        self._separator = None
         self.last_warnings: list[tuple[str, str]] = []      # Hinweise der letzten Synthese (Kennung, Text)
+
+    # --- Stimme freistellen: Trennmodell im selben Prozess, Stimmabdruck aus demselben speech_encoder ---
+    @property
+    def separator(self):
+        if self._separator is None:
+            from .separation import Separator
+            self._separator = Separator(self.dir.parent / "separation", lambda: self._session("speech_encoder.onnx"), self.threads)
+        return self._separator
+
+    def analyze(self, mono16, progress, cancelled) -> dict:
+        return self.separator.analyze(mono16, progress, cancelled)
+
+    # --- Editor: Rauschminderung im selben Prozess ---
+    @property
+    def denoiser(self):
+        if getattr(self, "_denoiser", None) is None:
+            from .denoise import DFN3
+            self._denoiser = DFN3(self.dir.parent / "denoise" / "dfn3", self.threads)
+        return self._denoiser
+
+    def denoise(self, mono48):
+        return self.denoiser.denoise(mono48)
+
+    def embed(self, mono16):
+        return self.separator.embed(mono16)
 
     def available(self) -> bool:
         need = ["speech_encoder.onnx", "conditional_decoder.onnx", "embed_tokens.onnx", f"language_model_{self.lm_variant}.onnx"]
@@ -113,8 +140,10 @@ class Chatterbox:
             y = self._decode(tok[:, :max(want, 1)], ref)
             if abs(len(y) - max(want, 1) * TOKEN) > 2 * TOKEN:            # Decoder liefert etwas anderes als bestellt: nicht mit Stille kaschieren
                 log.error("Decoder-Länge %s statt %s", len(y), want * TOKEN)
-                raise errors.TiongError("umwandlung_fehlgeschlagen", "Die Stimmumwandlung hat ein fehlerhaftes Ergebnis geliefert. "
-                                      "Es wurde nichts eingesetzt, die Session wurde nicht verändert. Bitte versuche es erneut.", 500)
+                raise errors.TiongError("umwandlung_fehlgeschlagen", T("Die Stimmumwandlung hat ein fehlerhaftes Ergebnis geliefert. "
+                                      "Es wurde nichts eingesetzt, die Session wurde nicht verändert. Bitte versuche es erneut.",
+                                      "Voice conversion returned a faulty result. Nothing was inserted, the session was not changed. "
+                                      "Please try again."), 500)
             y = audio.fit_length(y, len(seg))
             if len(parts) > 1:
                 y = audio.fade_edges(y, SR, 4.0)                         # Nahtstellen liegen in Sprechpausen
@@ -134,14 +163,14 @@ class Chatterbox:
     TEMPERATURE, MIN_P = 0.6, 0.1                       # Vorgaben; Temperatur und Ausdruck kommen aus den Reglern (sampling)
 
     def _generate(self, text: str, cond, cancelled, max_tokens: int, exaggeration: float = 0.5, seed: int = 0,
-                  temperature: float | None = None, min_p: float | None = None) -> tuple[np.ndarray, bool]:
+                  temperature: float | None = None, min_p: float | None = None, language: str = "de") -> tuple[np.ndarray, bool]:
         """Erzeugt Sprach-Token. Gezogen wird zufällig (Temperatur, min-p) wie im Originalverfahren von Chatterbox; die starre
         Wahl des wahrscheinlichsten Tokens klang gleichförmig und künstlich. Fester Startwert: gleiches Ergebnis bei gleichem Versuch."""
         rng = np.random.default_rng(seed)
         temperature = self.TEMPERATURE if temperature is None else temperature
         min_p = self.MIN_P if min_p is None else min_p
         emb, lm = self._session("embed_tokens.onnx"), self._session(f"language_model_{self.lm_variant}.onnx")
-        ids = np.array([self._tokenizer().encode("[de]" + text).ids], dtype=np.int64)
+        ids = np.array([self._tokenizer().encode(f"[{language}]" + text).ids], dtype=np.int64)   # Sprachkennzeichen des O-Tons
         pos = np.where(ids >= START, 0, np.arange(ids.shape[1])[None, :] - 1).astype(np.int64)
         ex = np.array([exaggeration], dtype=np.float32)
         ein = {"input_ids": ids, "position_ids": pos, "exaggeration": ex}
@@ -182,7 +211,7 @@ class Chatterbox:
         aus = min(max(float(st.get("ausdruck", 0.5)), 0.0), 1.0)
         return 0.3 + 0.6 * leb, 0.3 + 0.4 * aus
 
-    def synthesize(self, text: str, voice: Voice, progress, cancelled, style: dict | None = None) -> np.ndarray:
+    def synthesize(self, text: str, voice: Voice, progress, cancelled, style: dict | None = None, language: str = "de") -> np.ndarray:
         """Spricht den freigegebenen Text mit der Referenzstimme. Nur Text geht hinein – kein Audio der Quelle."""
         ref = self._reference(voice)
         sentences = split_sentences(text)
@@ -195,13 +224,15 @@ class Chatterbox:
             limit = min(1000, 50 + 4 * len(s))
             for attempt, ex in enumerate((exag, exag - 0.1, exag + 0.05)):
                 tokens, complete = self._generate(s, ref[0], cancelled, max_tokens=limit, exaggeration=ex, seed=1000 * attempt + i,
-                                                  temperature=temp)
+                                                  temperature=temp, language=language)
                 if complete and tokens.shape[1]:
                     break
                 log.warning("Synthese Satz %s entgleist (Ausdruck %.2f), neuer Versuch", i + 1, ex)
             if not complete or not tokens.shape[1]:                      # nie stillschweigend kürzen oder auslassen
-                self.last_warnings.append(("satz_unvollstaendig", f"Satz {i + 1} von {len(sentences)} wurde möglicherweise nicht vollständig "
-                                           "gesprochen. Bitte höre das Ergebnis an dieser Stelle gegen."))
+                self.last_warnings.append(("satz_unvollstaendig", T(f"Satz {i + 1} von {len(sentences)} wurde möglicherweise nicht vollständig "
+                                           "gesprochen. Bitte höre das Ergebnis an dieser Stelle gegen.",
+                                           f"Sentence {i + 1} of {len(sentences)} may not have been spoken completely. Please listen to "
+                                           "the result at this point.")))
             if tokens.shape[1]:
                 pieces.append(audio.fade_edges(self._decode(tokens, ref), SR, 4.0))
                 pieces.append(np.zeros(int(0.22 * SR), dtype=np.float32))

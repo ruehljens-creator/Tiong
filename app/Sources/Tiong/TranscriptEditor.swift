@@ -18,11 +18,11 @@ final class PlainTextView: NSTextView {
 
     override func menu(for event: NSEvent) -> NSMenu? {
         let m = NSMenu()
-        m.addItem(withTitle: "Ausschneiden", action: #selector(cut(_:)), keyEquivalent: "")
-        m.addItem(withTitle: "Kopieren", action: #selector(copy(_:)), keyEquivalent: "")
-        m.addItem(withTitle: "Einsetzen", action: #selector(paste(_:)), keyEquivalent: "")
+        m.addItem(withTitle: L("Ausschneiden", "Cut"), action: #selector(cut(_:)), keyEquivalent: "")
+        m.addItem(withTitle: L("Kopieren", "Copy"), action: #selector(copy(_:)), keyEquivalent: "")
+        m.addItem(withTitle: L("Einsetzen", "Paste"), action: #selector(paste(_:)), keyEquivalent: "")
         m.addItem(.separator())
-        m.addItem(withTitle: "Alles auswählen", action: #selector(selectAll(_:)), keyEquivalent: "")
+        m.addItem(withTitle: L("Alles auswählen", "Select All"), action: #selector(selectAll(_:)), keyEquivalent: "")
         return m
     }
 

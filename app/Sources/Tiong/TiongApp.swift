@@ -46,10 +46,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard busy?() == true else { return .terminateNow }
         let a = NSAlert()
-        a.messageText = "Es läuft noch eine Verarbeitung"
-        a.informativeText = "Wenn du Tiong jetzt beendest, wird die Verarbeitung abgebrochen und ein Transkript verworfen. Wird das Ergebnis gerade eingesetzt, wartet Tiong diesen Schritt noch ab."
-        a.addButton(withTitle: "Weiterarbeiten")
-        a.addButton(withTitle: "Verarbeitung abbrechen und beenden")
+        a.messageText = L("Es läuft noch eine Verarbeitung", "Processing is still running")
+        a.informativeText = L("Wenn du Tiong jetzt beendest, wird die Verarbeitung abgebrochen und ein Transkript verworfen. Wird das Ergebnis gerade eingesetzt, wartet Tiong diesen Schritt noch ab.",
+                              "If you quit Tiong now, processing will be canceled and any transcript discarded. If the result is being inserted, Tiong waits for that step to finish.")
+        a.addButton(withTitle: L("Weiterarbeiten", "Keep Working"))
+        a.addButton(withTitle: L("Verarbeitung abbrechen und beenden", "Cancel Processing and Quit"))
         return a.runModal() == .alertFirstButtonReturn ? .terminateCancel : .terminateNow
     }
 }
@@ -74,6 +75,12 @@ struct TiongApp: App {
         }
         .defaultSize(width: 580, height: 780)
         .commands { TiongCommands(model: model) }
+
+        // Expertenmodus: eigenes Fenster für die Bearbeitung einer Stelle.
+        Window(L("Tiong Editor", "Tiong Editor"), id: "editor") {
+            EditorWindow().environmentObject(model)
+        }
+        .defaultSize(width: 1200, height: 860)
     }
 }
 
@@ -83,41 +90,57 @@ struct TiongCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .newItem) {}
         CommandGroup(replacing: .appSettings) {
-            Button("Einstellungen …") { model.openSettings() }.keyboardShortcut(",", modifiers: .command)
+            Button(L("Einstellungen …", "Settings …")) { model.openSettings() }.keyboardShortcut(",", modifiers: .command)
         }
-        CommandMenu("Auftrag") {
-            Button("Verfremden") { model.startJob() }.keyboardShortcut(.return, modifiers: .command).disabled(!model.canStart)
-            Button("Freigeben und neu sprechen") { model.approve() }.keyboardShortcut(.return, modifiers: [.command, .shift])
+        CommandMenu(L("Auftrag", "Job")) {
+            // Befehl-Eingabe startet, was der offene Reiter anbietet.
+            if model.function == "editor" {
+                Button(L("Markierte Stelle im Editor öffnen", "Open Selection in Editor")) { model.startEditor() }.keyboardShortcut(.return, modifiers: .command).disabled(!model.canEdit)
+            } else if model.function == "freistellen" {
+                Button(L("Stimme freistellen", "Isolate Voice")) { model.startExtract() }.keyboardShortcut(.return, modifiers: .command).disabled(!model.canExtract)
+            } else {
+                Button(L("Verfremden", "Disguise")) { model.startJob() }.keyboardShortcut(.return, modifiers: .command).disabled(!model.canStart)
+            }
+            Button(L("Markierte Stelle als Referenz merken", "Remember Selection as Reference")) { model.rememberReference() }.keyboardShortcut("r", modifiers: .command)
+                .disabled(model.function != "freistellen" || !model.canRemember)
+            Button(L("Freigeben und neu sprechen", "Approve and Re-speak")) { model.approve() }.keyboardShortcut(.return, modifiers: [.command, .shift])
                 .disabled(model.job?.needsApproval != true || model.segments.isEmpty || model.showSettings)
-            Button("Frist verlängern") { model.extendApproval() }.keyboardShortcut("f", modifiers: [.command, .shift])
+            Button(L("Frist verlängern", "Extend Time Limit")) { model.extendApproval() }.keyboardShortcut("f", modifiers: [.command, .shift])
                 .disabled(model.job?.needsApproval != true || model.segments.isEmpty)
-            Button("Abbrechen") { model.cancelJob() }.keyboardShortcut(".", modifiers: .command).disabled(model.job?.canCancel != true)
+            Button(L("Abbrechen", "Cancel")) { model.cancelJob() }.keyboardShortcut(".", modifiers: .command).disabled(model.job?.canCancel != true)
             Divider()
-            Button(model.previewing || model.previewLoading ? "Hörprobe anhalten" : "Ersatzstimme vorhören") { model.togglePreview() }
+            Button(model.previewing || model.previewLoading ? L("Hörprobe anhalten", "Stop Preview") : L("Ersatzstimme vorhören", "Preview Replacement Voice")) { model.togglePreview() }
                 .keyboardShortcut("p", modifiers: .command).disabled(model.busy || !model.voiceKnown || model.showSettings)
             Divider()
             // Solange die Einstellungen offen sind, ändert kein Befehl etwas dahinter.
-            Button("Weg A: Stimme umwandeln") { model.chooseMode("a") }.keyboardShortcut("1", modifiers: .command).disabled(model.busy || model.showSettings)
-            Button("Weg B: Transkript neu sprechen") { model.chooseMode("b") }.keyboardShortcut("2", modifiers: .command).disabled(model.busy || model.showSettings)
+            Button(L("Funktion: Verfremden", "Function: Disguise")) { model.chooseFunction("verfremden") }.keyboardShortcut("1", modifiers: [.command, .shift]).disabled(model.busy || model.showSettings)
+            if model.expertMode {
+                Button(L("Funktion: Editor", "Function: Editor")) { model.chooseFunction("editor") }.keyboardShortcut("3", modifiers: [.command, .shift]).disabled(model.busy || model.showSettings)
+            }
+            Button(L("Funktion: Stimme freistellen", "Function: Isolate a Voice")) { model.chooseFunction("freistellen") }.keyboardShortcut("2", modifiers: [.command, .shift]).disabled(model.busy || model.showSettings)
+            Divider()
+            Button(L("Weg A: Stimme umwandeln", "Method A: Convert Voice")) { model.chooseMode("a") }.keyboardShortcut("1", modifiers: .command).disabled(model.busy || model.showSettings)
+            Button(L("Weg B: Transkript neu sprechen", "Method B: Re-speak Transcript")) { model.chooseMode("b") }.keyboardShortcut("2", modifiers: .command).disabled(model.busy || model.showSettings)
         }
         // Im Menü „Darstellung“ des Systems, nicht in einem zweiten gleichen Namens.
         CommandGroup(after: .toolbar) {
-            Button("Schrift größer") { model.changeFont(1) }.keyboardShortcut("+", modifiers: .command).disabled(model.fontScale >= 2.0)
-            Button("Schrift kleiner") { model.changeFont(-1) }.keyboardShortcut("-", modifiers: .command).disabled(model.fontScale <= 1.0)
-            Button("Normale Schriftgröße") { model.changeFont(0) }.keyboardShortcut("0", modifiers: .command)
+            Button(L("Schrift größer", "Larger Text")) { model.changeFont(1) }.keyboardShortcut("+", modifiers: .command).disabled(model.fontScale >= 2.0)
+            Button(L("Schrift kleiner", "Smaller Text")) { model.changeFont(-1) }.keyboardShortcut("-", modifiers: .command).disabled(model.fontScale <= 1.0)
+            Button(L("Normale Schriftgröße", "Normal Text Size")) { model.changeFont(0) }.keyboardShortcut("0", modifiers: .command)
             Divider()
         }
         CommandGroup(replacing: .help) {
-            Button("Tiong-Handbuch") { model.openSettings("handbuch") }
-            Button("Lizenzen") { model.openSettings("lizenzen") }
+            Button(L("Tiong-Handbuch", "Tiong Manual")) { model.openSettings("handbuch") }
+            Button(L("Lizenzen", "Licenses")) { model.openSettings("lizenzen") }
             Divider()
-            Button("Debugprotokoll im Finder zeigen") {
+            Button(L("Debugprotokoll im Finder zeigen", "Show Debug Log in Finder")) {
                 let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Tiong")
                 let file = dir.appendingPathComponent("debug.log")
                 if FileManager.default.fileExists(atPath: file.path) { NSWorkspace.shared.activateFileViewerSelecting([file]) }
                 else { NSWorkspace.shared.open(dir) }
             }
-            .accessibilityHint("Zeigt das Protokoll der letzten Stunde. Es enthält Zeiten und Schritte, keinen Wortlaut und keine Spurnamen.")
+            .accessibilityHint(L("Zeigt das Protokoll der letzten Stunde. Es enthält Zeiten und Schritte, keinen Wortlaut und keine Spurnamen.",
+                                   "Shows the log of the last hour. It contains times and steps, no wording and no track names."))
         }
     }
 }
@@ -133,8 +156,9 @@ struct Root: View {
             if Sandbox.active {
                 MainView()
             } else {
-                Card(title: "Tiong startet nicht") {
-                    StateLabel(severity: "fehler", text: "Die Netzsperre des Systems lässt sich nicht einschalten. Zum Schutz der Quellen arbeitet Tiong so nicht. Bitte wende dich an die Technik.")
+                Card(title: L("Tiong startet nicht", "Tiong does not start")) {
+                    StateLabel(severity: "fehler", text: L("Die Netzsperre des Systems lässt sich nicht einschalten. Zum Schutz der Quellen arbeitet Tiong so nicht. Bitte wende dich an die Technik.",
+                                                           "The system network lock cannot be turned on. To protect sources, Tiong does not work without it. Please contact technical support."))
                 }.padding(18).frame(maxHeight: .infinity, alignment: .top).background(theme.background)
             }
         }
@@ -143,5 +167,6 @@ struct Root: View {
         .environment(\.openURL, OpenURLAction { _ in .discarded })      // Tiong öffnet nichts in anderen Programmen
         .preferredColorScheme(theme.name == "hoher_kontrast" ? .dark : nil)
         .frame(minWidth: 500, minHeight: 520)
+        .id(model.uiLanguage)                                            // Sprachwechsel: alles neu zeichnen
     }
 }

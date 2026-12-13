@@ -6,6 +6,9 @@ Tiong besteht aus eigener Software und aus den folgenden Bestandteilen anderer. 
 
 - **Chatterbox Multilingual** (Resemble AI), Stimmumwandlung und Sprachsynthese, als ONNX-Fassung – MIT
 - **Whisper large-v3-turbo** (OpenAI), Spracherkennung, im Format von whisper.cpp – MIT
+- **TIGER-speech** (Mohan Xu, Kai Li, Guo Chen, Xiaolin Hu; Tsinghua-Universität), Trennen gleichzeitig sprechender Stimmen in „Stimme freistellen“, als ONNX-Fassung – Gewichte Apache-2.0, Programmcode MIT.
+- **pyannote segmentation-3.0** (Hervé Bredin, CNRS), erkennt in „Stimme freistellen“, wer wann spricht – MIT. ONNX-Fassung aus dem Projekt sherpa-onnx (Apache-2.0).
+- **DeepFilterNet3** (Hendrik Schröter), Rauschminderung im Editor, als ONNX-Fassung des Autors – Code und Gewichte wahlweise MIT oder Apache-2.0; Tiong nutzt sie unter MIT. Die Signalverarbeitung um das Modell herum ist für Tiong neu geschrieben.
 
 ## Ersatzstimmen
 

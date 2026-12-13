@@ -27,6 +27,7 @@ class MockProTools(ProTools):
                        "Musik": {"id": "t2", "channels": 1, "type": "TT_Audio", "clips": []}}
         self.order = ["OTon", "Musik"]
         self.selected = ["OTon"]           # Spuren mit markierter Region (has_edit_selection)
+        self.files, self.created_clips = {}, 0      # importierte Audiodateien (file_id → Ton), angelegte Teilclips
         self.track_selected = None         # Spurauswahl im Namensfeld; None = wie selected
         self.selection = (720000, 1080000)
         self.clip_list: dict[str, np.ndarray] = {}                   # importierte Clips, auch unbenutzte
@@ -87,10 +88,24 @@ class MockProTools(ProTools):
         if name == "ImportAudioToClipList":
             data, sr, _ = wavio.read(body["file_list"][0])
             assert sr == self.sample_rate, "Ergebnis hat nicht die Abtastrate der Session"
+            files = []
+            for ch in range(data.shape[1]):                          # Stereo ergibt wie in Pro Tools zwei Dateien mit je einem Clip
+                cid = f"c{len(self.clip_list) + 1}"; self.clip_list[cid] = data[:, ch]
+                fid = f"f{len(self.files) + 1}"; self.files[fid] = data[:, ch]
+                files.append({"file_id": fid, "clip_id_list": [cid]})
+            return {"file_list": [{"destination_file_list": files}]}
+        if name == "CreateAudioClips":
             ids = []
-            for ch in range(data.shape[1]):                          # Stereo ergibt wie in Pro Tools zwei Clip-IDs
-                cid = f"c{len(self.clip_list) + 1}"; self.clip_list[cid] = data[:, ch]; ids.append(cid)
-            return {"file_list": [{"destination_file_list": [{"clip_id_list": ids}]}]}
+            for e in body["clip_list"]:
+                for ci in e["clip_info"]:
+                    for k in ("src_start_point", "src_end_point"):
+                        assert isinstance(ci[k]["position"], int), "Pro Tools nimmt Positionen nur als Zahl an"
+                        assert ci[k]["time_type"] == "BTType_Samples"
+                    assert "start_point" not in ci, "start/end_point allein ergeben in Pro Tools einen stummen Clip"
+                    a, b = ci["src_start_point"]["position"], ci["src_end_point"]["position"]   # sichtbarer Teil der Datei
+                    cid = f"c{len(self.clip_list) + 1}"; self.clip_list[cid] = self.files[ci["file_id"]][a:b]; ids.append(cid)
+            self.created_clips += 1
+            return {"clip_list": [{"clip_ids": ids}]}
         if name == "CreateNewTracks":
             self._n += 1
             new, after = body["track_name"], body["insertion_point_track_name"]

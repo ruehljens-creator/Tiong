@@ -106,7 +106,7 @@ def test_unerwartete_ausnahme_beim_einsetzen_raeumt_spur_ab_und_meldet_ehrlich(r
     rig.pt.raise_on["SpotClipsByID"] = KeyError("unerwartetes Antwortformat")
     j = wait_state(rig, start(rig), ("fertig", "fehler")); rig.jobs.wait()
     assert j["error"]["code"] == "einsetzen_fehlgeschlagen" and j["error"]["session_changed"] is True
-    assert rig.pt.order == ["OTon", "Musik"] and len(rig.pt.clip_list) == 1          # Spur weg, Clip bleibt – und wird genannt
+    assert rig.pt.order == ["OTon", "Musik"] and len(rig.pt.clip_list) == 2          # Spur weg, Clips bleiben (Datei und Teilclip ohne Überhang) – und werden genannt
     assert "Clipliste" in j["error"]["message"] and "nicht verändert" not in j["error"]["message"].replace("Auf den Spuren wurde nichts verändert", "")
 
 
@@ -161,7 +161,9 @@ def test_token_mit_sonderzeichen_ist_401_nicht_500(rig):
 def test_eingabefehler_sind_deutsch_und_einheitlich(rig):
     r = rig.client.post("/v1/jobs", json={"mode": "c"})
     e = r.json()["error"]
-    assert r.status_code == 422 and e["code"] == "eingabe_ungueltig" and "„mode“" in e["message"] and "voice" in e["fields"]
+    assert r.status_code == 422 and e["code"] == "eingabe_ungueltig" and "„mode“" in e["message"] and "mode" in e["fields"]
+    e = rig.client.post("/v1/jobs", json={"mode": "a"}).json()["error"]          # Verfremden ohne Ersatzstimme
+    assert e["code"] == "eingabe_ungueltig" and "Ersatzstimme" in e["message"]
     r = rig.client.get("/v1/gibtsnicht")
     assert r.status_code == 404 and r.json()["error"]["code"] == "unbekannt" and "gibt es" in r.json()["error"]["message"]
     assert rig.client.delete("/v1/status").json()["error"]["code"] == "methode_falsch"

@@ -51,7 +51,7 @@ final class Backend {
     func start() async throws {
         stop()
         guard let launch = Self.bundledLaunch() ?? Self.devLaunch(decoder), FileManager.default.isExecutableFile(atPath: launch.python)
-        else { throw APIError(code: "nicht_installiert", message: "Tiong ist nicht vollständig installiert: Der Dienst wurde nicht gefunden. Bitte installiere Tiong neu.", status: 0) }
+        else { throw APIError(code: "nicht_installiert", message: L("Tiong ist nicht vollständig installiert: Der Dienst wurde nicht gefunden. Bitte installiere Tiong neu.", "Tiong is not fully installed: the service was not found. Please reinstall Tiong."), status: 0) }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: launch.python)
         p.arguments = ["-m", "tiong.daemon"]
@@ -72,9 +72,9 @@ final class Backend {
         }
         let code = p.isRunning ? 0 : p.terminationStatus
         stop()
-        if code == 3 { throw APIError(code: "dienst_laeuft_schon", message: "Es läuft bereits ein Tiong-Dienst, vermutlich aus einem zweiten Tiong-Fenster oder einem anderen Benutzerkonto. Bitte beende das andere Tiong und versuche es erneut.", status: 0) }
-        if code == 4 { throw APIError(code: "netzsperre_fehlt", message: "Die Netzsperre des Systems lässt sich für den Tiong-Dienst nicht einschalten. Zum Schutz der Quellen arbeitet Tiong so nicht. Bitte wende dich an die Technik.", status: 0) }
-        throw APIError(code: "dienst_startet_nicht", message: "Der Tiong-Dienst startet nicht. Bitte starte Tiong neu. Bleibt der Fehler, wende dich an die Technik; Einzelheiten stehen im Protokoll im Ordner Library/Logs/Tiong.", status: 0)
+        if code == 3 { throw APIError(code: "dienst_laeuft_schon", message: L("Es läuft bereits ein Tiong-Dienst, vermutlich aus einem zweiten Tiong-Fenster oder einem anderen Benutzerkonto. Bitte beende das andere Tiong und versuche es erneut.", "A Tiong service is already running, probably from a second Tiong window or another user account. Please quit the other Tiong and try again."), status: 0) }
+        if code == 4 { throw APIError(code: "netzsperre_fehlt", message: L("Die Netzsperre des Systems lässt sich für den Tiong-Dienst nicht einschalten. Zum Schutz der Quellen arbeitet Tiong so nicht. Bitte wende dich an die Technik.", "The system network lock cannot be turned on for the Tiong service. To protect sources, Tiong does not work without it. Please contact technical support."), status: 0) }
+        throw APIError(code: "dienst_startet_nicht", message: L("Der Tiong-Dienst startet nicht. Bitte starte Tiong neu. Bleibt der Fehler, wende dich an die Technik; Einzelheiten stehen im Protokoll im Ordner Library/Logs/Tiong.", "The Tiong service does not start. Please restart Tiong. If the error persists, contact technical support; details are in the log in the folder Library/Logs/Tiong."), status: 0)
     }
 
     func stop() {
@@ -82,30 +82,38 @@ final class Backend {
         process = nil
     }
 
-    private func request(_ method: String, _ path: String, body: Data? = nil) async throws -> Data {
-        var r = URLRequest(url: base.appendingPathComponent(path))
+    private func request(_ method: String, _ path: String, body: Data? = nil, query: [URLQueryItem] = [], timeout: TimeInterval? = nil) async throws -> Data {
+        var url = base.appendingPathComponent(path)
+        if !query.isEmpty, var c = URLComponents(url: url, resolvingAgainstBaseURL: false) { c.queryItems = query; url = c.url ?? url }
+        var r = URLRequest(url: url)
+        if let timeout { r.timeoutInterval = timeout }          // Editor: Neu rechnen einer langen Stelle dauert länger als 20 s
         r.httpMethod = method
         r.setValue(token, forHTTPHeaderField: "X-Tiong-Token")
         if let body { r.httpBody = body; r.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         let data: Data, resp: URLResponse
         do { (data, resp) = try await session.data(for: r) }
-        catch { throw APIError(code: "dienst_antwortet_nicht", message: "Der Tiong-Dienst antwortet gerade nicht. Bitte versuche es gleich noch einmal.", status: 0) }
+        catch { throw APIError(code: "dienst_antwortet_nicht", message: L("Der Tiong-Dienst antwortet gerade nicht. Bitte versuche es gleich noch einmal.", "The Tiong service is not responding right now. Please try again in a moment."), status: 0) }
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         if !(200..<300).contains(code) {
             if let e = try? decoder.decode(ErrorEnvelope.self, from: data) { throw APIError(code: e.error.code, message: e.error.message, status: code) }
-            throw APIError(code: "unbekannt", message: "Der Tiong-Dienst hat unerwartet geantwortet. Bitte versuche es erneut.", status: code)
+            throw APIError(code: "unbekannt", message: L("Der Tiong-Dienst hat unerwartet geantwortet. Bitte versuche es erneut.", "The Tiong service sent an unexpected response. Please try again."), status: code)
         }
         return data
     }
 
     private func decode<T: Decodable>(_ data: Data) throws -> T {
         do { return try decoder.decode(T.self, from: data) }
-        catch { throw APIError(code: "antwort_unlesbar", message: "Tiong-Fenster und Tiong-Dienst passen nicht zusammen. Bitte installiere Tiong neu.", status: 0) }
+        catch { throw APIError(code: "antwort_unlesbar", message: L("Tiong-Fenster und Tiong-Dienst passen nicht zusammen. Bitte installiere Tiong neu.", "The Tiong window and the Tiong service do not match. Please reinstall Tiong."), status: 0) }
     }
 
     func data(_ path: String) async throws -> Data { try await request("GET", path) }
+    func data(_ path: String, query: [URLQueryItem], timeout: TimeInterval) async throws -> Data { try await request("GET", path, query: query, timeout: timeout) }
     func get<T: Decodable>(_ path: String) async throws -> T { try decode(try await request("GET", path)) }
     func send<T: Decodable, B: Encodable>(_ method: String, _ path: String, _ body: B) async throws -> T {
         try decode(try await request(method, path, body: try encoder.encode(body)))
+    }
+    /// PUT, dessen Antwort die Oberfläche nicht braucht.
+    func put<B: Encodable>(_ path: String, _ body: B) async throws {
+        _ = try await request("PUT", path, body: try encoder.encode(body))
     }
 }

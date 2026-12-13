@@ -26,6 +26,8 @@ def build(cfg: Config):
     # Gerechnet wird in einem eigenen Prozess; hier im Dienst wird kein Modell geladen.
     cb = WorkerEngine("tiong.engines.chatterbox:Chatterbox", {"model_dir": model_dir, "threads": cfg.threads}, SR, cfg.nice,
                       files_ok=Chatterbox(model_dir).available)
+    cb.separation_ok = lambda: cb.available() and Chatterbox(model_dir).separator.available()     # Trennmodell fürs Freistellen
+    cb.denoise_ok = lambda: cb.separation_ok() and Chatterbox(model_dir).denoiser.available()     # Editor: Rauschminderung
     asr = WhisperCpp(Path(os.environ.get("TIONG_WHISPER_BIN", cfg.support_dir / "bin" / "whisper-cli")),
                      Path(os.environ.get("TIONG_WHISPER_MODEL", cfg.models_dir / "whisper" / "ggml-large-v3-turbo.bin")), threads=cfg.threads)
     return create_app(cfg, ProTools(), cb, asr, cb)
