@@ -8,6 +8,8 @@
   <a href="LICENSE"><img alt="Lizenz MPL-2.0" src="https://img.shields.io/badge/Lizenz-MPL--2.0-243041"></a>
 </p>
 
+<p align="center"><b>Deutsch</b> · <a href="README.en.md">English</a></p>
+
 # Tiong – Stimmverfremdung für Pro Tools
 
 Tiong verfremdet O-Töne direkt aus Pro Tools heraus, damit die sprechende Person nicht mehr an ihrer Stimme zu erkennen ist –
@@ -110,19 +112,6 @@ des Quellenschutzes und Fehlerbehebung stehen im Handbuch: [`backend/tiong/docs/
 
 Tests: `cd backend && python -m pytest -q tests`. Die Modellgewichte sind nicht im Repository; `tools/dev-setup.sh` zeigt,
 wo sie für die Entwicklung erwartet werden.
-
-## In English
-
-**Tiong** anonymizes voices in Pro Tools recordings to protect sources and whistleblowers – entirely on your Mac, with no network
-connection at all (enforced by a macOS sandbox). Two ways: **voice conversion** (sample-accurate, keeps timing and delivery) or
-**transcribe, edit and re-speak** with a synthetic voice (removes voice, accent, wording cues). Built with SwiftUI, Python,
-whisper.cpp and Chatterbox via ONNX Runtime. A separate function, **Isolate a voice**, brings one of several speakers to the
-foreground, isolates it or puts every voice on its own track (no disguise; pyannote segmentation and TIGER via ONNX Runtime).
-An optional **expert editor** works like spectral repair software: it splits a passage into layers (noise via DeepFilterNet3,
-each voice, rest), offers gain lines, profile noise reduction and a hum filter, and **levels speech loudness** to a target
-(default −23 LUFS, EBU R128) with a natural-sounding gain line suggestion. Handles, descriptive clip names, full keyboard and
-VoiceOver support. User interface and manual in German and English. Downloads for Intel and Apple Silicon:
-see [Releases](../../releases/latest).
 
 ## Lizenz
 
